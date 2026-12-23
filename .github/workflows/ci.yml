@@ -32,3 +32,16 @@ jobs:
         with:
           name: rapports-tests
           path: target/surefire-reports/
+
+  deploy-recette:
+    needs: package
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: recette
+    steps:
+      - name: Recuperer le JAR
+        uses: actions/download-artifact@v4
+        with:
+          name: app
+      - name: Lancer l'application
+        run: timeout 30s java -jar roombook-api-1.0.0-SNAPSHOT.jar || test $? -eq 124
